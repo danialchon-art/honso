@@ -2,6 +2,8 @@
 
 변호사를 쓰기 어려운 사람이 소액소송, 지급명령, 임금체불 진정 등을 직접 준비하도록 돕는 무료 정적 사이트입니다. 서버가 없고, 사용자가 적은 내용은 브라우저 밖으로 나가지 않습니다(사용자가 AI에게 직접 맡길 때는 예외).
 
+사이트: https://danialchon-art.github.io/honso/
+
 ## 여는 법
 
 `index.html`을 브라우저로 열거나, GitHub 저장소의 **Settings → Pages → Deploy from a branch → main / (root)** 를 켜면 됩니다.
