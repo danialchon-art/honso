@@ -67,7 +67,21 @@ function simpleInterest(principal, ratePct, from, to) {
   return { days, amount: Math.floor(principal * ratePct / 100 * days / 365) };
 }
 
+// 송달일을 기준으로 앞은 약정·법정이율, 뒤는 소송촉진법 이율로 나누어 계산한다.
+function claimTotal(principal, ratePct, from, served, to) {
+  const cut = served && served >= from && served < to;
+  const a = simpleInterest(principal, ratePct, from, cut ? served : to);
+  const r2 = Math.max(ratePct, RATES.interest.suit);
+  const b = cut ? { ...simpleInterest(principal, r2, addDays(served, 1), to), rate: r2 } : null;
+  return { a, b, interest: a.amount + (b ? b.amount : 0) };
+}
+// 달력 파일(.ics). 마감 7일 전과 1일 전에 알린다.
+function makeIcs(items, stamp) {
+  const e = s => String(s).replace(/\\/g, '\\\\').replace(/[,;]/g, m => '\\' + m).replace(/\n/g, '\\n');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//honso//KO', ...items.flatMap((x, i) => ['BEGIN:VEVENT', `UID:${x.date}-${i}-honso`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${x.date.replace(/-/g, '')}`, `DTEND;VALUE=DATE:${addDays(x.date, 1).replace(/-/g, '')}`, `SUMMARY:${e(x.title)}`, ...['-P7D', '-P1D'].flatMap(t => ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${e(x.title)}`, `TRIGGER:${t}`, 'END:VALARM']), 'END:VEVENT']), 'END:VCALENDAR'].join('\r\n') + '\r\n';
+}
+
 const won = n => Math.round(n).toLocaleString('ko-KR') + '원';
 const krDate = s => { const [y, m, d] = s.split('-').map(Number); return `${y}. ${m}. ${d}.`; };
 
-if (typeof module !== 'undefined') module.exports = { stampFee, serviceFee, courtCost, lawyerFeeCap, deadline, simpleInterest, won, krDate, addDays, daysBetween, weekday };
+if (typeof module !== 'undefined') module.exports = { stampFee, serviceFee, courtCost, lawyerFeeCap, deadline, simpleInterest, won, krDate, addDays, addMonths, daysBetween, weekday, claimTotal, makeIcs };

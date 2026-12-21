@@ -28,10 +28,14 @@ function makeDocx(blocks) {
   const x = s => s.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const run = (t, b, hot) => t.split('\n').map((line, i) =>
     `<w:r><w:rPr><w:rFonts w:ascii="Batang" w:hAnsi="Batang" w:eastAsia="바탕"/>${b.bold ? '<w:b/>' : ''}<w:sz w:val="${(b.size || 12) * 2}"/>${hot ? '<w:highlight w:val="yellow"/>' : ''}</w:rPr>${i ? '<w:br/>' : ''}<w:t xml:space="preserve">${x(line)}</w:t></w:r>`).join('');
-  const body = blocks.map(b => {
+  const para = b => {
     const rs = b.text.split(/(［[^］]*］)/).filter(Boolean).map(t => run(t, b, t[0] === '［')).join('');
-    return `<w:p><w:pPr>${b.pageBreak ? '<w:pageBreakBefore/>' : ''}<w:spacing w:before="${b.gap ? 240 : 0}" w:after="80" w:line="384" w:lineRule="auto"/>${b.indent ? '<w:ind w:left="400"/>' : ''}<w:jc w:val="${{ c: 'center', r: 'right' }[b.align] || 'both'}"/></w:pPr>${rs}</w:p>`;
-  }).join('');
+    return `<w:p><w:pPr>${b.bold && !b.cell ? '<w:keepNext/>' : ''}${b.pageBreak ? '<w:pageBreakBefore/>' : ''}<w:spacing w:before="${b.gap ? 240 : 0}" w:after="${b.cell ? 0 : 80}" w:line="${b.cell ? 300 : 384}" w:lineRule="auto"/>${b.indent ? '<w:ind w:left="400"/>' : ''}<w:jc w:val="${{ c: 'center', r: 'right' }[b.align] || (b.cell || b.text.includes('\n') ? 'left' : 'both')}"/></w:pPr>${rs}</w:p>`;
+  };
+  const edge = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(n => `<w:${n} w:val="single" w:sz="4" w:space="0" w:color="000000"/>`).join('');
+  const table = b => { const w = b.widths.map(p => Math.round(9638 * p / 100));
+    return `<w:tbl><w:tblPr><w:tblW w:w="9638" w:type="dxa"/><w:tblBorders>${edge}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${w.map(x => `<w:gridCol w:w="${x}"/>`).join('')}</w:tblGrid>${b.table.map((r, i) => `<w:tr>${r.map((c, j) => `<w:tc><w:tcPr><w:tcW w:w="${w[j]}" w:type="dxa"/></w:tcPr>${para({ text: c || ' ', cell: 1, size: 10, bold: !i, align: !i ? 'c' : '' })}</w:tc>`).join('')}</w:tr>`).join('')}</w:tbl>`; };
+  const body = blocks.map(b => b.table ? table(b) : para(b)).join('');
   return zipStore([
     ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],
     ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],

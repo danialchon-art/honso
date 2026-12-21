@@ -3,121 +3,118 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>혼소, 혼자 하는 소송</title>
-<meta name="claude:search" content="변호사를 구하기 어려운 사람이 소액소송과 지급명령을 직접 준비하도록 돕는 한국어 사이트. 상황에 맞는 절차 찾기, 소장·답변서·내용증명 작성, 인지액과 송달료 계산, 기한 계산, AI가 지어낸 판례 번호 검사를 한다. 노란 형광펜 색 바탕에 흰 법원 서류가 놓인 모습. 나홀로 소송 도우미, 셀프 소송.">
-<meta name="description" content="빌려준 돈, 보증금, 밀린 월급처럼 변호사를 쓰기 어려운 사건을 혼자 준비하도록 돕는 무료 사이트">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&family=Nanum+Myeongjo:wght@400;700&display=swap">
+<title>혼소, 본인소송 지원</title>
+<meta name="claude:search" content="변호사 없이 소액사건 소송과 지급명령을 진행하는 사람을 위한 한국어 본인소송 지원 사이트. 절차 안내, 소장·답변서·항소장 등 17종 서면 작성과 제출 전 점검, 증거와 기한을 모으는 사건 관리, 인지액·송달료·이자 계산, 관할법원 찾기, 판례 번호 검증을 제공한다. 짙은 와인색 바탕에 흰 법원 서면이 놓인 화면. 나홀로 소송, 셀프 소송.">
+<meta name="description" content="소액사건 소송과 지급명령을 직접 진행하는 분을 위한 무료 서면 작성·사건 관리 도구">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
 <header class="top"><div class="wrap">
-  <a class="logo" href="#home" aria-label="혼소 처음으로">혼소</a>
-  <nav class="scroll" aria-label="메뉴"><a href="#find">길 찾기</a><a href="#write">서류 쓰기</a><a href="#calc">비용·기한</a><a href="#check">판례 검사</a><a href="#ai">AI 도우미</a><a href="#help">절차·도움</a></nav>
+  <a class="logo" href="#home" aria-label="혼소 첫 화면"><b>혼소</b><span>본인소송 지원</span></a>
+  <nav class="scroll" aria-label="주 메뉴"><a href="#find">절차 안내</a><a href="#case">사건 관리</a><a href="#write">서면 작성</a><a href="#calc">비용·기한</a><a href="#check">판례 검증</a><a href="#ai">AI 검토</a><a href="#help">소송 실무</a></nav>
 </div></header>
-<main>
+<main id="main">
 
 <section id="v-home" class="view">
   <div class="hero"><div class="wrap">
     <div class="say">
-      <h1>변호사 없이 하는 소송, 서류부터 같이 씁니다</h1>
-      <p>빌려준 돈, 보증금, 밀린 월급. 변호사비가 더 나올 것 같아 포기했던 일을 순서대로 안내합니다. 무료이고 가입도 없습니다.</p>
-      <h2>어떤 일인가요?</h2>
-      <div class="picks" id="homePicks"></div>
-      <p class="got">법원이나 상대방에게서 서류를 받았다면 <a href="#find" id="homeGot">받은 서류로 찾기</a></p>
+      <h1>본인소송,<br>준비부터 집행까지</h1>
+      <p>소액사건과 지급명령을 직접 진행하는 분을 위한 서면 작성·사건 관리 도구입니다. 무료이며 회원가입이 없습니다.</p>
+      <div class="bar"><a class="btn inv" href="#find">절차 안내 시작</a><a class="btn ghost" href="#write">서면 바로 작성</a></div>
+      <p class="fine">법원·상대방에게서 서류를 받으셨다면 <a href="#find" id="homeGot">받은 서류로 시작하기</a></p>
     </div>
-    <div class="desk" aria-hidden="true"><div class="sheet s2"></div><div class="sheet s1">
-      <b>소&emsp;장</b>
-      <p>원고&emsp;김하나</p><p>피고&emsp;이두리</p><p class="mid">청 구 취 지</p>
-      <p>1. 피고는 원고에게 <mark>금 5,000,000원</mark> 및 이에 대하여 <mark>2026. 7. 1.</mark>부터 이 사건 소장 부본 송달일까지는 연 5%, 그 다음 날부터 다 갚는 날까지는 연 12%의 각 비율로 계산한 돈을 지급하라.</p>
-      <p>2. 소송비용은 피고가 부담한다.</p><p>3. 제1항은 가집행할 수 있다.</p>
-      <p class="sg">원고&emsp;김하나<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="currentColor" stroke-width="3.5"/><text x="30" y="27" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">김하</text><text x="30" y="46" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">나인</text></svg></p>
-      <small>예시 서류</small>
-    </div></div>
-  </div></div>
-  <div class="wrap band">
-    <h2>혼자 해서 이긴 사람이 있습니다</h2>
-    <div class="cols">
-      <p class="big">488만원<span>보험사가 거절한 보험금을 1심에서 전액 인정받은 금액</span></p>
-      <div><p>2026년 12월에 알려진 인천지방법원 소액사건입니다. 남편이 아내를 대신해 재판에 나갔고, 챗GPT로 법 조항과 서류 표현을 찾은 뒤 하나씩 직접 검토했습니다. 보험사가 항소해 2심이 진행 중이라 아직 확정된 결과는 아닙니다.</p>
-      <p>이 사건에서 배울 점은 세 가지입니다. 소액사건이라 가족이 대신 나갈 수 있었고, 의사 소견서라는 증거가 있었고, AI의 답을 그대로 내지 않고 확인했습니다. <a href="https://www.hankyung.com/article/2026121633747">기사 보기</a></p></div>
+    <div class="desk" aria-hidden="true">
+      <div class="sheet"><b>소&emsp;장</b><p>원고&emsp;김하나</p><p>피고&emsp;이두리</p><p class="mid">청 구 취 지</p><p>1. 피고는 원고에게 금 5,000,000원 및 이에 대하여 2026. 7. 1.부터 이 사건 소장 부본 송달일까지는 연 5%, 그 다음 날부터 다 갚는 날까지는 연 12%의 각 비율로 계산한 돈을 지급하라.</p><p>2. 소송비용은 피고가 부담한다.</p><p>3. 제1항은 가집행할 수 있다.</p></div>
+      <div class="audit"><strong>제출 전 점검</strong><ul><li class="ok">필수 항목을 모두 작성했습니다</li><li class="ok">관할법원이 주소와 일치합니다</li><li class="warn">기산일이 변제기보다 빠릅니다</li></ul><small>예시 화면</small></div>
     </div>
-  </div>
-  <div class="alert"><div class="wrap">
-    <h2>AI가 지어낸 판례는 재판을 망칩니다</h2>
-    <p>대법원이 2026년 10월 법관 360명에게 물었더니, 민사·가사·행정을 맡은 응답자의 약 80%가 없는 판례나 틀린 판례를 적은 서류를 본 적이 있다고 답했습니다. <a href="https://scourt.go.kr/portal/news/NewsViewAction.work?gubun=6&seqnum=3070">대법원 발표 보기</a></p>
-    <a class="btn" href="#check">내 글의 판례 번호 검사하기</a>
   </div></div>
-  <div class="wrap band">
-    <h2>이런 일은 혼자 하지 마세요</h2>
-    <ul class="stop"><li>경찰 조사를 받거나 형사 재판에 넘겨졌다</li><li>이혼, 양육권, 상속 다툼이다</li><li>의료사고나 큰 부상처럼 전문가 감정이 필요하다</li><li>상대방이 재산을 빼돌리고 있다</li><li>소멸시효가 며칠 남지 않았다</li><li>금액이 커서 지면 감당하기 어렵다</li></ul>
-    <p>법률구조공단 <a href="tel:132"><b>132</b></a>에 전화하면 소득과 관계없이 무료로 상담받을 수 있습니다.</p>
-  </div>
+
+  <div class="wrap band"><h2>어떤 분쟁입니까</h2><div class="kinds" id="homePicks"></div></div>
+
+  <div class="tint"><div class="wrap band"><h2>한 사건을 끝까지 관리합니다</h2>
+    <div class="trio"><div><h3>제출 전에 오류를 찾습니다</h3><p>빠진 항목, 어긋난 날짜와 합계, 주소와 다른 관할, 상대방에게 노출될 개인정보를 점검합니다.</p></div><div><h3>증거 번호가 서면에 연결됩니다</h3><p>증거를 한 번 등록하면 소장·준비서면·증거설명서에 갑·을 호증 번호가 자동으로 들어갑니다.</p></div><div><h3>기한을 달력으로 옮깁니다</h3><p>송달일을 입력하면 제출기한을 계산해 휴대전화 달력에 넣을 파일을 만듭니다.</p></div></div>
+  </div></div>
+
+  <div class="wrap band split"><div><h2>변호사 없이 1심에서 승소한 사례</h2><p class="big">488만원</p><p class="note">보험사가 거절했다가 1심에서 전액 인정된 보험금</p></div>
+    <div><p>2026년 12월 보도된 인천지방법원 소액사건입니다. 남편이 소송대리인으로 나섰고, 챗GPT로 관련 법 조항과 서면 표현을 찾은 뒤 하나씩 검토해 제출했습니다. 보험사가 항소해 2심이 진행 중이므로 확정된 결과는 아닙니다. <a href="https://www.hankyung.com/article/2026121633747">기사 보기</a></p>
+    <p>AI의 답을 그대로 내는 것은 위험합니다. 대법원이 2026년 10월 법관 360명을 조사한 결과, 민사·가사·행정 담당 응답자의 약 80%가 존재하지 않거나 잘못된 판례가 인용된 사례를 경험했다고 답했습니다. <a href="https://scourt.go.kr/portal/news/NewsViewAction.work?gubun=6&seqnum=3070">대법원 발표</a></p><a class="btn line" href="#check">판례 번호 검증하기</a></div></div>
+
+  <div class="tint"><div class="wrap band"><h2>다음 사건은 변호사 상담이 먼저입니다</h2>
+    <ul class="stop"><li>경찰 조사를 받거나 형사 재판에 넘겨진 경우</li><li>이혼, 양육권, 상속에 관한 다툼</li><li>의료사고나 중상해처럼 감정이 필요한 경우</li><li>상대방이 재산을 처분하고 있는 경우</li><li>소멸시효가 임박한 경우</li><li>패소하면 감당하기 어려운 금액인 경우</li></ul>
+    <p>대한법률구조공단 <a href="tel:132"><b>132</b></a>에서 소득과 관계없이 무료 상담을 받을 수 있습니다.</p></div></div>
 </section>
 
-<section id="v-find" class="view" hidden><div class="wrap band">
-  <h1>길 찾기</h1><p class="lead">몇 가지만 고르면 보통 어떤 절차를 쓰는지 순서대로 보여 줍니다.</p>
+<section id="v-find" class="view" hidden><div class="wrap page">
+  <h1>절차 안내</h1><p class="lead">사건 정보를 선택하면 통상 이용하는 절차를 순서대로 안내합니다.</p>
   <div class="two"><div id="findQ"></div><div id="findA" aria-live="polite"></div></div>
 </div></section>
 
-<section id="v-write" class="view" hidden><div class="wrap band">
-  <h1>서류 쓰기</h1><p class="lead">왼쪽 칸을 채우면 서류가 완성됩니다. 적은 내용은 이 기기 밖으로 나가지 않습니다.</p>
-  <div class="tabs scroll" id="docTabs" role="group" aria-label="서류 고르기"></div>
-  <div class="two write"><form id="docForm" autocomplete="off"></form>
-    <div class="out"><div class="bar"><span id="docLeft" aria-live="polite"></span><button type="button" class="btn" id="docSave">워드로 받기</button><button type="button" class="btn line" id="docCopy">글 복사</button><button type="button" class="btn line" id="docPrint" hidden>인쇄</button></div>
-      <div id="paper" class="paper" tabindex="0" aria-label="서류 미리 보기"></div>
-      <div id="docAfter"></div></div></div>
+<section id="v-case" class="view" hidden><div class="wrap page">
+  <div class="casebar"><label for="caseSel">사건<select id="caseSel"></select></label><button type="button" class="btn line" id="caseNew">새 사건</button><button type="button" class="btn line" id="caseDel">삭제</button></div>
+  <div id="caseBox"></div>
 </div></section>
 
-<section id="v-calc" class="view" hidden><div class="wrap band">
-  <h1>비용·기한</h1>
-  <div class="two">
-    <div><h2>법원에 낼 돈</h2>
-      <div class="row"><label for="cAmt">청구할 금액(원)<input id="cAmt" inputmode="numeric" value="5,000,000"></label>
-      <label for="cOth">상대방 수<input id="cOth" type="number" min="1" max="20" value="1"></label></div>
-      <label class="chk" for="cEl"><input id="cEl" type="checkbox" checked>전자소송으로 낸다</label>
-      <div id="costOut" aria-live="polite"></div></div>
-    <div><h2>언제까지 해야 하나</h2>
-      <label for="dKind">무슨 일인가요<select id="dKind"></select></label>
-      <label for="dGot"><span id="dGotL">받은 날</span><input id="dGot" type="date"></label>
-      <div id="dueOut" aria-live="polite"></div></div>
+<section id="v-write" class="view" hidden><div class="wrap page">
+  <div class="docgrid">
+    <aside><h1 class="sm">서면 작성</h1><label class="only-m" for="docSel">서식<select id="docSel"></select></label><div id="docList"></div></aside>
+    <form id="docForm" autocomplete="off"></form>
+    <div class="out"><div id="docAudit" aria-live="polite"></div>
+      <div class="bar tool"><button type="button" class="btn" id="docSave">워드 파일 받기</button><button type="button" class="btn line" id="docCopy">본문 복사</button><button type="button" class="btn line" id="docPrint" hidden>인쇄·PDF</button><button type="button" class="btn line" id="docEx" aria-pressed="false">작성 예시</button></div>
+      <div id="paper" class="paper" tabindex="0" aria-label="서면 미리 보기"></div><div id="docInfo"></div></div>
   </div>
-  <h2 class="mt">지금까지 붙은 이자</h2>
-  <div class="row four"><label for="iAmt">원금(원)<input id="iAmt" inputmode="numeric" value="5,000,000"></label><label for="iRate">이자율(연 %)<input id="iRate" type="number" min="0" max="20" step="0.1" value="5"></label><label for="iFrom">시작일<input id="iFrom" type="date"></label><label for="iTo">계산할 날<input id="iTo" type="date"></label></div>
-  <div id="intOut" aria-live="polite"></div>
 </div></section>
 
-<section id="v-check" class="view" hidden><div class="wrap band">
-  <h1>판례 검사</h1><p class="lead">AI가 써 준 글을 붙여 넣으면 판례 번호와 법조문을 모두 찾아 이상한 것을 표시합니다.</p>
-  <div class="two"><div><label for="kText">검사할 글<textarea id="kText" rows="12"></textarea></label><div class="bar"><button type="button" class="btn" id="kGo">검사하기</button><button type="button" class="btn line" id="kEx">예시 넣기</button></div><p class="note">글은 이 기기 안에서만 검사합니다.</p></div>
-  <div id="kOut" aria-live="polite"></div></div>
+<section id="v-calc" class="view" hidden><div class="wrap page">
+  <h1>비용·기한 계산</h1><p class="lead">금액 기준일은 <span class="chkd"></span>입니다. 최종 금액은 전자소송 접수 화면이 우선합니다.</p>
+  <div class="two">
+    <div class="box"><h2>소송비용</h2>
+      <div class="row"><label for="cAmt">청구금액(원)<input id="cAmt" inputmode="numeric" value="5,000,000"></label><label for="cOth">상대방 수<input id="cOth" type="number" min="1" max="20" value="1"></label></div>
+      <label class="chk" for="cEl"><input id="cEl" type="checkbox" checked>전자소송으로 제출</label><div id="costOut" aria-live="polite"></div></div>
+    <div class="box"><h2>제출기한</h2>
+      <label for="dKind">송달받은 문서<select id="dKind"></select></label><label for="dGot"><span id="dGotL">송달받은 날</span><input id="dGot" type="date"></label><div id="dueOut" aria-live="polite"></div></div>
+    <div class="box"><h2>지연손해금</h2>
+      <div class="row"><label for="iAmt">원금(원)<input id="iAmt" inputmode="numeric" value="5,000,000"></label><label for="iRate">이율(연 %)<input id="iRate" type="number" min="0" max="20" step="0.1" value="5"></label><label for="iFrom">기산일<input id="iFrom" type="date"></label><label for="iTo">계산 기준일<input id="iTo" type="date"></label></div>
+      <label for="iServed">소장·지급명령 송달일 (선택)<input id="iServed" type="date"></label><div id="intOut" aria-live="polite"></div></div>
+    <div class="box"><h2>관할법원</h2>
+      <label for="jAddr">주소<input id="jAddr" placeholder="예: 경기도 성남시 분당구"></label><div id="jOut" aria-live="polite"></div></div>
+  </div>
 </div></section>
 
-<section id="v-ai" class="view" hidden><div class="wrap band">
-  <h1>AI 도우미</h1><p class="lead">AI에게 시켜도 되는 일은 정리와 다듬기입니다. 판단은 직접 하고, 답은 확인한 뒤에 쓰세요.</p>
-  <div class="tabs scroll" id="aiTabs" role="group" aria-label="할 일 고르기"></div>
-  <div class="two"><div><label for="aiText"><span id="aiHint"></span><textarea id="aiText" rows="11"></textarea></label>
-    <p class="note" id="aiMask">주민등록번호, 전화번호, 계좌번호, 이메일은 보내기 전에 자동으로 가립니다. 이름과 주소는 직접 지워 주세요.</p>
-    <div class="bar"><button type="button" class="btn" id="aiGo" hidden>AI에게 맡기기</button><button type="button" class="btn" id="aiCopy">질문 복사하기</button><button type="button" class="btn line" id="aiStop" hidden>멈추기</button></div></div>
-  <div id="aiOut"></div></div>
+<section id="v-check" class="view" hidden><div class="wrap page">
+  <h1>판례·법령 검증</h1><p class="lead">인용한 판례 번호와 법조문을 추출해 형식 오류를 찾습니다. 글은 이 기기 안에서만 처리합니다.</p>
+  <div class="two"><div><label for="kText">검증할 글<textarea id="kText" rows="13"></textarea></label><div class="bar"><button type="button" class="btn" id="kGo">검증하기</button><button type="button" class="btn line" id="kEx">예시 입력</button></div></div><div id="kOut" aria-live="polite"></div></div>
 </div></section>
 
-<section id="v-help" class="view" hidden><div class="wrap band">
-  <h1>절차·도움</h1>
-  <h2>소송은 이렇게 흘러갑니다</h2>
-  <ol class="flow"><li><b>소장 접수</b>인지액과 송달료를 내고 법원에 소장을 냅니다. 고칠 점이 있으면 보정명령이 옵니다. 적힌 기한 안에 답해야 합니다.</li><li><b>상대방에게 전달</b>소액사건은 재판 전에 이행권고결정이 나갈 수 있습니다. 상대가 2주 동안 다투지 않으면 그대로 끝납니다.</li><li><b>답변서와 준비서면</b>상대방은 30일 안에 답변서를 냅니다. 서로 글로 주장과 증거를 주고받습니다.</li><li><b>재판하는 날</b>신분증과 증거 원본을 들고 갑니다. 이름이 불리면 앞으로 나가 묻는 말에 짧게 답합니다. 나가지 않으면 불리해집니다.</li><li><b>판결</b>결과가 다르면 판결문을 받은 날부터 2주 안에 항소합니다. 항소이유서는 접수통지를 받고 40일 안에 냅니다.</li><li><b>돈 받아내기</b>상대가 주지 않으면 재산을 찾고 압류합니다. 이겼다고 법원이 알아서 받아 주지는 않습니다.</li></ol>
-  <h2 class="mt">재판 날 이렇게 하세요</h2>
-  <div class="cols even"><ul><li>30분 먼저 도착해 법정 앞 게시판에서 내 사건 순서를 확인합니다.</li><li>결론부터 말합니다. "피고가 빌려 간 500만원을 갚지 않았습니다."</li><li>모르는 말이 나오면 "무슨 뜻인지 설명해 주십시오"라고 묻습니다.</li></ul><ul><li>상대방이 아니라 판사를 보고 말합니다. 끼어들지 않습니다.</li><li>기억나지 않으면 확인해서 서면으로 내겠다고 합니다.</li><li>합의를 권하면 그 자리에서 정하지 않아도 됩니다. 받을 금액과 날짜를 분명히 하세요.</li></ul></div>
-  <h2 class="mt">무료로 도움받는 곳</h2>
-  <table class="stack"><thead><tr><th>곳</th><th>전화</th><th>무엇을 해 주나</th></tr></thead><tbody id="helpRows"></tbody></table>
-  <h2 class="mt">직접 확인하는 곳</h2>
-  <ul class="links" id="helpLinks"></ul>
-  <h2 class="mt">자주 막히는 말</h2>
-  <dl id="terms"></dl>
+<section id="v-ai" class="view" hidden><div class="wrap page">
+  <h1>AI 검토</h1><p class="lead">AI에는 정리·교정·예상 질문을 맡기고, 판단과 최종 확인은 직접 하십시오.</p>
+  <div id="aiEngine"></div>
+  <div class="tabs scroll" id="aiTabs" role="group" aria-label="작업 선택"></div>
+  <div class="two"><div><label for="aiText"><span id="aiHint"></span><textarea id="aiText" rows="12"></textarea></label><div class="bar"><button type="button" class="btn line" id="aiFill">사건 내용 불러오기</button></div>
+    <p class="note">주민등록번호, 전화번호, 계좌번호, 이메일과 사건에 등록한 당사자 이름은 전송 전에 가립니다. 그 밖의 이름과 주소는 직접 지우십시오.</p>
+    <div class="bar"><button type="button" class="btn" id="aiGo" hidden>AI 검토 요청</button><button type="button" class="btn line" id="aiCopy">질문 복사</button><button type="button" class="btn line" id="aiStop" hidden>중지</button></div></div><div id="aiOut"></div></div>
+</div></section>
+
+<section id="v-help" class="view" hidden><div class="wrap page">
+  <h1>소송 실무</h1>
+  <h2>전자소송 접수 순서</h2>
+  <ol class="flow"><li><b>사용자 등록</b>전자소송포털에서 인증서로 본인 확인을 하고 사용자 등록을 합니다.</li><li><b>서류 작성</b>소장 등 제출할 서류를 선택하고 당사자, 청구취지, 청구원인을 입력하거나 파일을 등록합니다.</li><li><b>증거 첨부</b>증거는 본문과 분리해 호증별 파일로 올립니다. 직접 작성한 서면은 글자를 검색할 수 있는 파일이어야 합니다.</li><li><b>비용 납부·제출</b>인지액과 송달료를 납부하고 제출한 뒤 사건번호를 기록합니다.</li><li><b>송달 확인</b>문서가 등재되면 전자우편으로 통지됩니다. 열어 보지 않아도 통지 후 1주가 지나면 송달된 것으로 봅니다.</li></ol>
+  <h2 class="mt">소송의 진행</h2>
+  <ol class="flow"><li><b>접수와 보정</b>부족한 점이 있으면 보정명령이 옵니다. 기한 안에 고치지 않으면 소장이 각하될 수 있습니다.</li><li><b>송달</b>소액사건은 이행권고결정이 먼저 나갈 수 있습니다. 상대방이 2주 안에 다투지 않으면 확정됩니다.</li><li><b>서면 공방</b>피고는 30일 안에 답변서를 냅니다. 이후 준비서면과 증거를 주고받습니다.</li><li><b>변론기일</b>신분증과 증거 원본을 지참합니다. 출석하지 않으면 불이익을 받을 수 있습니다.</li><li><b>판결과 불복</b>판결문 송달일부터 2주 안에 항소하고, 항소기록 접수통지를 받은 날부터 40일 안에 항소이유서를 냅니다.</li><li><b>강제집행</b>상대방이 이행하지 않으면 재산명시, 압류 등을 직접 신청해야 합니다.</li></ol>
+  <h2 class="mt">변론기일 유의사항</h2>
+  <div class="split even"><ul><li>30분 전에 도착해 법정 앞 게시판에서 순서를 확인합니다.</li><li>결론부터 말하고, 묻는 말에 짧게 답합니다.</li><li>이해하지 못한 말은 설명을 요청합니다.</li></ul><ul><li>상대방이 아닌 재판부를 향해 말하고 끼어들지 않습니다.</li><li>기억나지 않는 사항은 확인 후 서면으로 내겠다고 답합니다.</li><li>조정 권유는 그 자리에서 결정하지 않아도 됩니다.</li></ul></div>
+  <h2 class="mt">무료 상담 기관</h2>
+  <table class="stack"><thead><tr><th>기관</th><th>전화</th><th>지원 내용</th></tr></thead><tbody id="helpRows"></tbody></table>
+  <h2 class="mt">공식 사이트</h2><ul class="links" id="helpLinks"></ul>
+  <h2 class="mt">법률 용어</h2><dl id="terms"></dl>
 </div></section>
 </main>
-<footer><div class="wrap"><p><b>혼소는 법원이나 정부 기관이 아니고, 변호사나 법률사무소도 아닙니다.</b> 일반적인 절차 정보와 서식을 무료로 제공하며 개별 사건의 결과를 판단하거나 대리하지 않습니다. 금액과 기한은 <span id="chk"></span> 기준이고 법원의 안내가 우선합니다.</p>
-<p><label class="chk" for="keep"><input id="keep" type="checkbox">쓰던 내용을 이 기기에 저장</label> <button type="button" class="btn line" id="wipe">저장한 내용 지우기</button></p></div></footer>
+<footer><div class="wrap"><p><b>혼소는 법원이나 정부기관이 아니며, 변호사나 법률사무소도 아닙니다.</b> 일반적인 절차 정보와 서식을 무료로 제공하고 개별 사건을 판단하거나 대리하지 않습니다. 서식은 변호사의 감수를 받지 않았습니다. 금액과 기한은 <span class="chkd"></span> 기준이며 법원의 안내가 우선합니다.</p>
+<p id="privacy"></p>
+<div class="bar"><label class="chk" for="keep"><input id="keep" type="checkbox">이 기기에 계속 저장</label><button type="button" class="btn line" id="wipe">모든 내용 삭제</button></div></div></footer>
 <div id="toast" role="status"></div>
-<script src="js/rates.js"></script><script src="js/calc.js"></script><script src="js/check.js"></script><script src="js/docx.js"></script><script src="js/docs.js"></script><script src="js/guide.js"></script><script src="js/app.js"></script>
+<script src="js/rates.js"></script><script src="js/calc.js"></script><script src="js/check.js"></script><script src="js/courts.js"></script><script src="js/docx.js"></script><script src="js/docs.js"></script><script src="js/review.js"></script><script src="js/guide.js"></script><script src="js/config.js"></script><script src="js/ai.js"></script><script src="js/app.js"></script>
 </body>
 </html>
