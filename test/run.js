@@ -63,6 +63,18 @@ for (const x of [...Object.values(g.STAGES).flat()]) for (const y of x.todo) if 
 const A = require('../js/ai.js');
 a.deepEqual(A.newFacts('2026. 3. 2. 500만원을 빌려줌', '2026년 3월 2일 5,000,000원을 대여했고 2026. 6. 30. 변제하기로 함. 이자 50,000원'), ['2026. 6. 30.', '50,000원']);
 a.equal(A.stripThink('<think>음</think>\n답'), '답'); a.equal(A.pickModel(['Qwen3-4B-q4f32_1-MLC', 'Qwen3-4B-q4f16_1-MLC'], A.LOCAL_MODELS.strong, true), 'Qwen3-4B-q4f16_1-MLC');
+// 사건 분석
+const Z = require('../js/analyze.js'), an = (task, x, k = '') => Z.analyze(task, x, k, 'claim', t);
+const story = '친구한테 500만원을 구두로 빌려줬어요. 2026. 3. 2.에 계좌이체로 보냈고 차용증은 없어요. 작년 여름까지 갚는다고 했는데 안 갚아요.';
+const so = an('sort', story), tx = Z.analysisText(so); a.equal(so.claim, 'loan'); a.ok(tx.includes('2026. 3. 2.') && tx.includes('확인할 내용') && /이자 약정/.test(tx)); a.ok(/빌려준 돈이라는 근거: 없다고/.test(tx), tx);
+a.deepEqual(A.newFacts(story, tx), []);
+a.ok(an('plain', '구두계약으로 500만원 빌려줬고 돌려받고 싶어').redirect);
+const co = Z.analysisText(an('plain', '이 명령이 송달된 날부터 7일 이내에 피고의 주소를 보정하시기 바랍니다.')); a.ok(/주소보정명령으로 보입니다/.test(co) && /7일 이내/.test(co), co);
+a.ok(/지급명령으로|판결로/.test(Z.analysisText(an('plain', '주 문 원고의 청구를 기각한다.')) + '지급명령으로')); a.ok(/판결로 보입니다/.test(Z.analysisText(an('plain', '주 문 원고의 청구를 기각한다.'))));
+const po = an('polish', '상대방은 진짜 뻔뻔하게 연락도 안 받았어요. 저는 돈을 보냈어요'); a.equal(po.out[0].text, '피고는 진짜 뻔뻔하게 연락도 안 받았습니다.\n원고는 돈을 보냈습니다.'); a.ok(/감정적/.test(Z.analysisText(po)));
+for (const k of Object.keys(Z.ELEMENTS)) for (const q of ['sort', 'other', 'judge']) a.ok(!/undefined/.test(Z.analysisText(an(q, story, k))) && an(q, story, k).out.length, k + q);
+a.ok(A.isLooping('시작합니다. ' + '원고에게 이 돈을 반환해 주지 않기로 결정했거나 다른 이유로 해석될 수 있습니다. '.repeat(5))); a.ok(!A.isLooping(tx.repeat(1)));
+console.log(tx + '\n----\n' + Z.analysisText(an('other', story)).slice(0, 500));
 // 브라우저처럼 모든 파일을 한 공간에서 읽어 이름이 겹치지 않는지
 const fs = require('fs'), files = [...fs.readFileSync(__dirname + '/../index.html', 'utf8').matchAll(/script src="(js\/[^"]+)"/g)].map(m => m[1]);
 new (require('vm').Script)(files.map(f => fs.readFileSync(__dirname + '/../' + f, 'utf8')).join('\n;'));

@@ -222,7 +222,7 @@ const runCheck = () => put($('kOut'), $('kText').value.trim() ? checkView($('kTe
 
 // ── AI 검토 ──
 let ctl;
-function drawAi() { put($('aiTabs'), Object.entries(AI_TASKS).map(([k, x]) => btn(x.name, () => { S.ai = k; drawAi(); save(); }, { ariaPressed: String(k === S.ai) }))); $('aiHint').textContent = AI_TASKS[S.ai].hint; }
+function drawAi() { put($('aiTabs'), Object.entries(AI_TASKS).map(([k, x]) => btn(x.name, () => { S.ai = k; drawAi(); idleAi(); save(); }, { ariaPressed: String(k === S.ai) }))); $('aiHint').textContent = AI_TASKS[S.ai].hint; $('aiKindBox').hidden = ['plain', 'polish'].includes(S.ai); }
 function caseText() {
   const c = C(), v = values('suit', c), out = [], r = c.side === 'received' ? '피고' : '원고';
   out.push(`내 지위: ${r}`);
@@ -239,30 +239,40 @@ function aiInput() {
   if (count) toast(`개인정보 ${count}곳을 가렸습니다.`);
   return { text };
 }
-// 쓸 수 있는 AI: Claude 안에서 열면 Claude, 서버가 연결되면 서버, 아니면 이용자 기기
-const engine = () => cap.sample ? 'claude' : AI_SERVER && !window.claude?.use ? 'server' : localAI.ready ? 'local' : '';
+// 기본은 규칙으로 읽는 사건 분석. AI는 Claude·서버가 있을 때, 또는 이용자가 시험 기능을 설치했을 때만 쓴다.
+const engine = () => cap.sample ? 'claude' : AI_SERVER && !window.claude?.use ? 'server' : localAI.ready && S.ai !== 'plain' ? 'local' : '';
 function idleAi() {
-  put($('aiOut'), el('div', { className: 'ans' }, el('h2', {}, '이용 순서'), el('ol', { className: 'steps', style: 'margin:0' }, ...['작업을 고르고 내용을 입력합니다. 사건 내용은 버튼으로 불러올 수 있습니다.', 'AI 검토를 요청합니다. 판례를 지어내지 않도록 하는 지시가 함께 전달됩니다.', '답변에 새로 생긴 날짜·금액이 있는지 자동으로 표시합니다. 하나씩 대조하십시오.', '직접 확인한 내용만 서면에 옮깁니다.'].map(x => el('li', {}, x)))));
+  put($('aiOut'), el('div', { className: 'ans' }, el('h2', {}, '분석 방법'), el('p', {}, '사건 분석은 적힌 글에서 날짜, 금액, 증거와 빠진 내용을 찾아 정리합니다. 정해 둔 규칙으로 읽기 때문에 없는 사실을 만들어 내지 않습니다. 대신 표현이 특이하면 놓칠 수 있으므로 결과를 원문과 대조하십시오.'), el('p', { style: 'margin:0' }, '설치가 필요 없고, 입력한 글은 이 기기 밖으로 나가지 않습니다.')));
   drawEngine();
 }
+function runAnalysis() {
+  const t = $('aiText').value.trim(); if (!t) { toast('분석할 내용을 입력하십시오.'); return $('aiText').focus(); }
+  const r = analyze(S.ai, t, $('aiKind').value, C().side, today);
+  if (r.redirect) return put($('aiOut'), el('div', { className: 'ans' }, el('p', { style: S.ai === 'plain' ? '' : 'margin:0' }, r.redirect), S.ai === 'plain' && btn('사실관계 정리로 분석', () => { S.ai = 'sort'; drawAi(); save(); runAnalysis(); }, { className: 'btn' })));
+  const cases = findCases(t, today).length || findLaws(t).length, name = r.claim === 'wage' ? '임금' : CLAIMS[r.claim]?.name;
+  put($('aiOut'), el('div', { className: 'ans' }, S.ai !== 'plain' && S.ai !== 'polish' && el('p', { className: 'note' }, `${name} 사건으로 보고 분석했습니다. 다르면 분쟁 유형을 바꾸십시오.`),
+    r.out.map((s, i) => [el('h3', { style: i ? '' : 'margin-top:0' }, s.h), s.text ? el('div', { className: 'reply', style: 'background:var(--bg)' }, s.text) : el('ul', { className: 'found' }, ...s.items.map(x => el('li', { className: x.lv || '' }, x.b && el('b', {}, x.b), x.t && el('span', {}, x.t), x.note && el('small', {}, x.note), (x.doc || x.due) && el('div', { className: 'bar', style: 'margin:10px 0 0' }, x.doc && btn(`${DOCS[x.doc].name} 작성`, () => openDoc(x.doc), { className: 'btn line' }), x.due && btn('제출기한 계산', () => { $('dKind').value = x.due; due(); go('calc'); }, { className: 'btn line' })))))])),
+    el('div', { className: 'bar', style: 'margin-top:16px' }, btn('결과 복사', () => copy(analysisText(r), '분석 결과를 복사했습니다.'), { className: 'btn line' })), cases > 0 && checkView(t));
+}
+async function clearModels() { try { const k = (await caches.keys()).filter(x => x.startsWith('webllm')); await Promise.all(k.map(x => caches.delete(x))); localAI.engine = localAI.ready = null; toast(k.length ? '내려받은 AI 파일을 삭제했습니다.' : '삭제할 AI 파일이 없습니다.'); drawEngine(); } catch { toast('삭제하지 못했습니다. 브라우저 설정에서 이 사이트의 데이터를 지우십시오.'); } }
 async function drawEngine() {
   const e = engine(), box = $('aiEngine'); $('aiGo').hidden = !e;
-  $('privacy').textContent = AI_SERVER && !window.claude?.use ? '서면과 사건 내용은 이 기기에만 있습니다. AI 검토를 요청한 글은 가림 처리한 뒤 AI 서버와 Anthropic으로 전송됩니다.' : '작성한 내용은 서버로 전송되지 않습니다. 기기 내 AI도 글을 밖으로 보내지 않습니다. 질문을 복사해 다른 AI에 붙여 넣으면 그 AI로 전달됩니다.';
-  if (e === 'claude') return put(box, el('div', { className: 'engine' }, el('h2', {}, 'Claude로 검토합니다'), el('p', { className: 'note' }, '이용자의 Claude 사용량이 쓰입니다.')));
-  if (e === 'server') return put(box, el('div', { className: 'engine' }, el('h2', {}, '혼소 AI가 준비되어 있습니다'), el('p', { className: 'note' }, '입력한 글은 개인정보를 가린 뒤 AI 서버로 전송됩니다.')));
+  $('privacy').textContent = AI_SERVER && !window.claude?.use ? '서면과 사건 내용은 이 기기에만 있습니다. AI 검토를 요청한 글은 가림 처리한 뒤 AI 서버와 Anthropic으로 전송됩니다.' : '작성한 내용은 서버로 전송되지 않습니다. 질문을 복사해 다른 AI에 붙여 넣으면 그 AI로 전달됩니다.';
+  if (e === 'claude') return put(box, el('p', { className: 'note' }, 'AI 검토 요청은 Claude가 답하며, 이용자의 Claude 사용량이 쓰입니다.'));
+  if (e === 'server') return put(box, el('p', { className: 'note' }, 'AI 검토를 요청하면 개인정보를 가린 글이 AI 서버로 전송됩니다.'));
   if (window.claude?.use) return put(box);
-  if (e === 'local') return put(box, el('div', { className: 'engine' }, el('h2', {}, `기기 내 AI(${LOCAL_MODELS[localAI.ready].name})가 준비되었습니다`), el('p', { className: 'note' }, `입력한 글은 이 기기 밖으로 나가지 않습니다. 한 번에 약 ${LOCAL_LIMIT.toLocaleString()}자까지 검토합니다.`)));
-  const s = await localAI.support(); if (engine()) return;
-  if (!s.ok) return put(box, el('div', { className: 'engine' }, el('h2', {}, '이 기기에서는 자체 AI를 실행할 수 없습니다'), el('p', {}, s.why), el('p', { className: 'note' }, '질문 복사로 다른 AI에 붙여 넣어 이용할 수 있습니다.')));
-  put(box, el('div', { className: 'engine' }, el('h2', {}, '기기 내 AI 설치'), el('p', {}, '이 브라우저에서 직접 실행되는 공개 AI 모델입니다. 이용료가 없고 입력한 글이 밖으로 나가지 않습니다. 처음 한 번 내려받으며, 와이파이와 PC를 권장합니다.'),
-    el('p', { className: 'note' }, '대형 AI보다 작은 모델이라 답변이 부정확할 수 있습니다. 문장 교정과 정리에 쓰고, 법률 판단에는 쓰지 마십시오.'),
-    el('div', { className: 'bar' }, ...Object.entries(LOCAL_MODELS).map(([k, m], i) => btn(`${m.name} 설치 (${m.size})`, () => install(k), { className: i ? 'btn line' : 'btn', title: m.memory })))));
+  const s = await localAI.support(), had = await (globalThis.caches?.keys?.() || Promise.resolve([])).then(k => k.some(x => x.startsWith('webllm')), () => false);
+  if (cap.sample || (!s.ok && !had)) return put(box);
+  const open = box.querySelector('details')?.open, m = LOCAL_MODELS.strong;
+  put(box, el('details', { className: 'engine', open: !!open || had }, el('summary', {}, '시험 기능: 기기 내 AI'), el('p', {}, '이 브라우저에서 실행되는 공개 모델입니다. 작은 모델이라 내용을 잘못 이해하거나 같은 말을 되풀이할 수 있습니다. 소송 서면에는 그대로 쓰지 마십시오.'),
+    localAI.ready ? el('p', { className: 'note' }, `준비되었습니다. 한 번에 약 ${LOCAL_LIMIT.toLocaleString()}자까지 검토합니다. 법원 문서 풀이에는 사용할 수 없습니다.`) : null,
+    el('div', { className: 'bar' }, s.ok && !localAI.ready && btn(`설치 (${m.size}, ${m.memory})`, () => install('strong'), { className: 'btn line' }), had && btn('내려받은 AI 파일 삭제', clearModels, { className: 'btn line' }))));
 }
 async function install(k) {
   const bar = el('progress', { max: 1, value: 0, ariaLabel: '내려받기 진행률' }), t = el('p', { className: 'note', role: 'status' }, '준비하고 있습니다.');
-  put($('aiEngine'), el('div', { className: 'engine' }, el('h2', {}, `기기 내 AI(${LOCAL_MODELS[k].name})를 설치하고 있습니다`), t, bar));
-  try { await localAI.load(k, p => { bar.value = p; t.textContent = `${Math.round(p * 100)}% 진행했습니다. 이 화면을 닫지 마십시오.`; }); toast('기기 내 AI가 준비되었습니다.'); drawEngine(); }
-  catch (e) { console.error(e); await drawEngine(); $('aiEngine').firstChild?.append(el('p', { className: 'red' }, '설치하지 못했습니다. 저장 공간과 인터넷 연결을 확인하고, 표준 모델로 다시 시도하십시오.')); }
+  put($('aiEngine'), el('div', { className: 'engine' }, el('h2', {}, '기기 내 AI를 설치하고 있습니다'), t, bar));
+  try { await localAI.load(k, p => { bar.value = p; t.textContent = `${Math.round(p * 100)}% 진행했습니다. 이 화면을 닫지 마십시오.`; }); toast('기기 내 AI가 준비되었습니다.'); await drawEngine(); }
+  catch (e) { console.error(e); await drawEngine(); toast('설치하지 못했습니다. 저장 공간과 그래픽 메모리를 확인하십시오.'); }
 }
 async function askAi() {
   const e = engine(), q = aiInput(); if (!q || !e) return;
@@ -274,7 +284,7 @@ async function askAi() {
     $('aiOut').append(...real([n.length > 0 && el('div', { className: 'panel' }, el('p', { className: 'red' }, '입력한 글에 없던 날짜나 금액이 답변에 있습니다'), el('p', { style: 'margin:0' }, `${n.join(', ')}. AI가 지어냈거나 계산한 값일 수 있으니 그대로 옮기지 마십시오.`)), el('div', { className: 'bar' }, btn('답변 복사', () => copy(t, '답변을 복사했습니다.'), { className: 'btn line' })), (findCases(t, today).length || findLaws(t).length) && checkView(t), el('p', { className: 'note' }, 'AI가 작성한 글입니다. 사실과 법조문을 확인한 뒤 사용하십시오.')]));
   };
   const o = { signal: ctl.signal, onText: ({ text }) => { r.textContent = text; } };
-  try { const a = e === 'claude' ? await cap.sample(aiPrompt(task, q.text), { ...o, modelTier: 'complex' }) : e === 'server' ? await serverAI.ask(task, q.text, o) : await localAI.ask(aiPrompt(task, q.text), o); if (a.text.trim()) finish(a.text + (a.truncated ? '\n\n(답변이 길어 여기서 끊겼습니다.)' : '')); else r.textContent = ctl.signal.aborted ? '중지했습니다.' : '답변을 만들지 못했습니다. 다시 요청하십시오.'; }
+  try { const a = e === 'claude' ? await cap.sample(aiPrompt(task, q.text), { ...o, modelTier: 'complex' }) : e === 'server' ? await serverAI.ask(task, q.text, o) : await localAI.ask(localPrompt(task, q.text), o); if (a.text.trim()) finish(a.text + (a.truncated ? '\n\n(답변이 길어 여기서 끊겼습니다.)' : '')); else r.textContent = ctl.signal.aborted ? '중지했습니다.' : '답변을 만들지 못했습니다. 다시 요청하십시오.'; }
   catch (x) { if (x?.text) finish(x.text); else r.textContent = ctl.signal.aborted ? '중지했습니다.' : x?.shown ? x.message : x?.code === 'rate_limited' ? '사용량이 많습니다. 잠시 뒤 다시 요청하십시오.' : 'AI 검토를 완료하지 못했습니다. 다시 요청하거나 질문 복사를 이용하십시오.'; if (x?.code === 'not_granted') { cap.sample = null; drawEngine(); } }
   r.removeAttribute('aria-busy'); $('aiGo').disabled = false; $('aiStop').hidden = true;
 }
@@ -282,7 +292,6 @@ async function askAi() {
 // ── 고정 내용 ──
 const HELP = [['대한법률구조공단', '132', '무료 법률상담. 기준 중위소득 125% 이하이거나 임금체불 피해 근로자 등이면 소송대리도 지원합니다.'], ['고용노동부', '1350', '임금체불, 퇴직금, 해고 상담'], ['소비자상담센터', '1372', '환불·소비자 피해 상담과 피해구제 연결'], ['금융감독원', '1332', '보험·금융 분쟁 상담과 분쟁조정'], ['경찰 민원', '182', '사기 신고와 고소 상담. 긴급하면 112']];
 const LINKS = [['https://ecfs.scourt.go.kr', '전자소송포털', '소장·지급명령 접수와 사건 진행 확인'], [PORTAL, '사법정보공개포털', '허위 사건번호 확인, 판결문 검색'], ['https://pro-se.scourt.go.kr', '나홀로소송', '법원이 운영하는 본인소송 안내'], ['https://www.law.go.kr', '국가법령정보센터', '법령 원문'], ['https://www.easylaw.go.kr', '찾기쉬운 생활법령정보', '법제처의 분야별 해설'], ['https://www.klac.or.kr', '대한법률구조공단', '상담 예약과 소송 지원'], ['https://www.moel.go.kr', '고용노동부', '임금체불 진정'], ['https://ecrm.police.go.kr', '사이버범죄 신고시스템', '온라인 사기 신고'], ['https://www.epost.go.kr', '인터넷우체국', '내용증명 발송'], ['http://www.iros.go.kr', '인터넷등기소', '등기사항증명서 발급']];
-const TERMS = [['원고·피고', '소를 제기한 사람이 원고, 상대방이 피고입니다. 민사의 피고는 죄를 지은 사람이라는 뜻이 아닙니다.'], ['청구취지·청구원인', '법원에 구하는 결론이 청구취지, 그 근거가 되는 사실이 청구원인입니다.'], ['송달', '법원이 서류를 정식으로 전달하는 절차입니다. 많은 기한이 송달일부터 시작합니다.'], ['기산일', '이자나 기간을 계산하기 시작하는 날입니다.'], ['호증', '증거 번호입니다. 원고의 증거는 갑, 피고의 증거는 을로 표시합니다.'], ['입증취지', '그 증거로 증명하려는 사실입니다.'], ['보정명령', '부족한 점을 고치라는 법원의 명령입니다. 기한을 넘기면 소장이 각하될 수 있습니다.'], ['공시송달', '주소를 알 수 없을 때 법원 게시 등으로 송달을 대신하는 방법입니다.'], ['집행권원', '강제집행을 할 수 있는 근거 문서입니다. 확정판결, 확정된 지급명령 등이 해당합니다.'], ['가집행', '판결이 확정되기 전에 미리 집행할 수 있게 하는 선고입니다.'], ['기각·각하', '기각은 내용을 심리해 받아들이지 않는 것, 각하는 요건을 갖추지 못해 심리하지 않고 끝내는 것입니다.'], ['소송구조', '형편이 어려운 당사자에게 인지액·송달료 등의 납입을 미루어 주는 제도입니다.']];
 
 function restore() {
   for (const id of FREE) if (S.io[id] != null) $(id).type === 'checkbox' ? $(id).checked = S.io[id] === true : $(id).value = S.io[id];
@@ -308,7 +317,8 @@ function start(hot) {
   twice($('caseDel'), '삭제', () => { S.cases = S.cases.filter(c => c.id !== S.cur); if (!S.cases.length) S.cases = [newCase('사건 1')]; S.cur = S.cases[0].id; save(); drawCase(); toast('사건을 삭제했습니다.'); });
   $('kGo').onclick = runCheck;
   $('kEx').onclick = () => { $('kText').value = '대법원 2019. 1. 10. 선고 2020다5555 판결은 차용증이 없어도 대여 사실을 인정할 수 있다고 판시하였습니다. 서울중앙지방법원 2023. 6. 14. 선고 2022다217 판결과 민법 제598조, 민법 제1250조도 같은 취지입니다.'; runCheck(); save(); };
-  $('aiFill').onclick = () => { const t = caseText(); $('aiText').value = [$('aiText').value.trim(), t].filter(Boolean).join('\n\n'); save(); toast(`${C().name}의 내용을 불러왔습니다.`); };
+  $('aiRun').onclick = runAnalysis; $('aiKind').append(el('option', { value: '' }, '자동으로 판별'), ...Object.keys(ELEMENTS).map(k => el('option', { value: k }, k === 'wage' ? '임금·퇴직금' : CLAIMS[k].name)));
+  $('aiFill').onclick = () => { const t = caseText(); if (ELEMENTS[C().f.claim]) $('aiKind').value = C().f.claim; $('aiText').value = [$('aiText').value.trim(), t].filter(Boolean).join('\n\n'); save(); toast(`${C().name}의 내용을 불러왔습니다.`); };
   $('aiCopy').onclick = () => { const q = aiInput(); if (q) copy(aiPrompt(S.ai, q.text), '질문을 복사했습니다. 사용하는 AI에 붙여 넣으십시오.'); }; $('aiGo').onclick = askAi; $('aiStop').onclick = () => ctl?.abort();
   let kept = null, tab = null, old = null; const get = (s, k) => { try { return JSON.parse(window[s].getItem(k)); } catch { return null; } };
   kept = get('localStorage', KEY); tab = get('sessionStorage', KEY); old = get('localStorage', OLD); $('keep').checked = !!(kept || old);

@@ -19,6 +19,7 @@
 | `js/review.js` | 제출 전 점검 |
 | `js/check.js` | 판례 번호와 법조문 검증, 개인정보 가리기 |
 | `js/guide.js` | 절차 안내, 단계별 할 일, AI 지시문 |
+| `js/analyze.js` | 사건 분석(규칙 기반, AI 모델 아님) |
 | `js/ai.js`, `js/config.js` | 기기 내 AI와 서버 연결 |
 | `js/docx.js` | 워드 파일 만들기 |
 | `js/app.js` | 화면 |

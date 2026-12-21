@@ -194,4 +194,4 @@ function sampleValues(docId, claim, side) {
 const cells = b => b.table ? b.table.flat().join(' ') : b.text;
 const countBlanks = blocks => blocks.reduce((n, b) => n + (cells(b).match(/［[^］]*］/g) || []).length, 0);
 const docText = blocks => blocks.map(b => b.table ? '\n' + b.table.map(r => r.join(' | ')).join('\n') : (b.gap ? '\n' : '') + (b.align === 'r' ? '          ' : '') + b.text).join('\n').trim();
-if (typeof module !== 'undefined') module.exports = { DOCS, CLAIMS, SHARED, docFields, fieldKey, values, sampleValues, countBlanks, docText, digits, lines };
+if (typeof module !== 'undefined') module.exports = { JUDGE_Q, DOCS, CLAIMS, SHARED, docFields, fieldKey, values, sampleValues, countBlanks, docText, digits, lines };

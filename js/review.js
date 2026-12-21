@@ -51,4 +51,4 @@ function review(id, v, today) {
   }
   return out;
 }
-if (typeof module !== 'undefined') module.exports = { review, sumWon };
+if (typeof module !== 'undefined') module.exports = { review, sumWon, HARSH, GUESS };

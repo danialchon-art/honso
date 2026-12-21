@@ -1,10 +1,14 @@
 // 사이트 자체 AI. (1) 이용자 기기에서 직접 돌아가는 공개 모델 (2) 운영자가 연결한 서버
 const LOCAL_LIB = 'https://esm.run/@mlc-ai/web-llm@0.2.85';
 const LOCAL_MODELS = {
-  light: { name: '표준', size: '약 1.1GB', memory: '그래픽 메모리 약 2.3GB', find: [/^Qwen3\.5-2B.*-q4f16_1-MLC$/, /^Qwen3-1\.7B-q4f16_1-MLC$/], find32: [/^Qwen3\.5-2B.*-q4f32_1-MLC$/, /^Qwen3-1\.7B-q4f32_1-MLC$/] },
-  strong: { name: '고급', size: '약 2.3GB', memory: '그래픽 메모리 약 3.5GB', find: [/^Qwen3-4B-q4f16_1-MLC$/], find32: [/^Qwen3-4B-q4f32_1-MLC$/] },
+  strong: { size: '약 2.3GB', memory: '그래픽 메모리 약 3.5GB', find: [/^Qwen3-4B-q4f16_1-MLC$/], find32: [/^Qwen3-4B-q4f32_1-MLC$/] },
 };
 const LOCAL_LIMIT = 2000; // 기기 내 모델이 한 번에 읽을 수 있는 글자 수(안내용)
+// 작은 모델은 긴 지시를 따르지 못하므로 짧게 시킨다.
+const LOCAL_ASK = { sort: '아래 글의 사실을 날짜순 번호 목록으로만 정리하세요.', other: '아래 주장에 대해 상대방이 할 만한 반박 3개를 번호로 쓰세요.', judge: '아래 사건에서 판사가 물을 만한 질문 5개를 번호로 쓰세요.', polish: '아래 글을 법원 서면에 맞는 존댓말로 고치세요. 고친 글만 쓰세요.' };
+const localPrompt = (task, text) => `${LOCAL_ASK[task]} 글에 없는 사실, 판례, 법조문은 쓰지 마세요.\n\n${text}`;
+// 같은 구절이 세 번 넘게 이어지면 고장 난 답변으로 본다.
+function isLooping(t) { const x = t.replace(/\s+/g, ' '); if (x.length < 160) return false; const tail = x.slice(-40); return x.split(tail).length > 3; }
 const stripThink = t => t.replace(/<think>[\s\S]*?(<\/think>|$)/g, '').trimStart();
 const pickModel = (ids, m, f16) => { for (const re of f16 ? [...m.find, ...m.find32] : m.find32) { const id = ids.find(x => re.test(x)); if (id) return id; } return null; };
 
@@ -26,8 +30,8 @@ const localAI = {
   async ask(prompt, { onText, signal }) {
     let all = '', cut = false; const stop = () => this.engine.interruptGenerate(); signal.addEventListener('abort', stop);
     try {
-      const st = await this.engine.chat.completions.create({ messages: [{ role: 'user', content: prompt }], stream: true, temperature: 0.2, max_tokens: 1200, extra_body: { enable_thinking: false } });
-      for await (const c of st) { all += c.choices[0]?.delta?.content || ''; if (c.choices[0]?.finish_reason === 'length') cut = true; onText({ text: stripThink(all) || '검토하고 있습니다.' }); }
+      const st = await this.engine.chat.completions.create({ messages: [{ role: 'user', content: prompt }], stream: true, temperature: 0.2, max_tokens: 900, frequency_penalty: 0.4, extra_body: { enable_thinking: false } });
+      for await (const c of st) { all += c.choices[0]?.delta?.content || ''; if (c.choices[0]?.finish_reason === 'length') cut = true; if (isLooping(all)) { stop(); throw Object.assign(new Error('AI가 같은 말을 되풀이해 답변을 버렸습니다. 사건 분석 결과를 이용하십시오.'), { shown: true }); } onText({ text: stripThink(all) || '검토하고 있습니다.' }); }
     } finally { signal.removeEventListener('abort', stop); }
     return { text: stripThink(all), truncated: cut };
   },
@@ -52,4 +56,4 @@ function newFacts(input, output) {
   const a = dates(input), b = sums(input);
   return [...[...dates(output)].filter(x => !a.has(x)), ...[...sums(output)].filter(([n]) => !b.has(n)).map(([, s]) => s)];
 }
-if (typeof module !== 'undefined') module.exports = { newFacts, stripThink, pickModel, LOCAL_MODELS };
+if (typeof module !== 'undefined') module.exports = { isLooping, newFacts, stripThink, pickModel, LOCAL_MODELS };

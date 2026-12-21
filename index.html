@@ -14,7 +14,7 @@
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 <header class="top"><div class="wrap">
   <a class="logo" href="#home" aria-label="혼소 첫 화면"><b>혼소</b><span>본인소송 지원</span></a>
-  <nav class="scroll" aria-label="주 메뉴"><a href="#find">절차 안내</a><a href="#case">사건 관리</a><a href="#write">서면 작성</a><a href="#calc">비용·기한</a><a href="#check">판례 검증</a><a href="#ai">AI 검토</a><a href="#help">소송 실무</a></nav>
+  <nav class="scroll" aria-label="주 메뉴"><a href="#find">절차 안내</a><a href="#case">사건 관리</a><a href="#write">서면 작성</a><a href="#calc">비용·기한</a><a href="#check">판례 검증</a><a href="#ai">사건 분석</a><a href="#help">소송 실무</a></nav>
 </div></header>
 <main id="main">
 
@@ -89,12 +89,11 @@
 </div></section>
 
 <section id="v-ai" class="view" hidden><div class="wrap page">
-  <h1>AI 검토</h1><p class="lead">AI에는 정리·교정·예상 질문을 맡기고, 판단과 최종 확인은 직접 하십시오.</p>
-  <div id="aiEngine"></div>
+  <h1>사건 분석</h1><p class="lead">적은 내용을 정리하고, 빠진 사실과 증거, 상대방의 예상 주장을 찾습니다.</p>
   <div class="tabs scroll" id="aiTabs" role="group" aria-label="작업 선택"></div>
-  <div class="two"><div><label for="aiText"><span id="aiHint"></span><textarea id="aiText" rows="12"></textarea></label><div class="bar"><button type="button" class="btn line" id="aiFill">사건 내용 불러오기</button></div>
-    <p class="note">주민등록번호, 전화번호, 계좌번호, 이메일과 사건에 등록한 당사자 이름은 전송 전에 가립니다. 그 밖의 이름과 주소는 직접 지우십시오.</p>
-    <div class="bar"><button type="button" class="btn" id="aiGo" hidden>AI 검토 요청</button><button type="button" class="btn line" id="aiCopy">질문 복사</button><button type="button" class="btn line" id="aiStop" hidden>중지</button></div></div><div id="aiOut"></div></div>
+  <div class="two"><div><label for="aiKind" id="aiKindBox">분쟁 유형<select id="aiKind"></select></label><label for="aiText"><span id="aiHint"></span><textarea id="aiText" rows="12"></textarea></label><div class="bar"><button type="button" class="btn line" id="aiFill">사건 내용 불러오기</button></div>
+    <div class="bar"><button type="button" class="btn" id="aiRun">분석하기</button><button type="button" class="btn line" id="aiGo" hidden>AI 검토 요청</button><button type="button" class="btn line" id="aiStop" hidden>중지</button><button type="button" class="btn line" id="aiCopy">다른 AI용 질문 복사</button></div>
+    <p class="note">AI에 보내거나 질문을 복사할 때는 주민등록번호, 전화번호, 계좌번호, 이메일과 사건에 등록한 당사자 이름을 가립니다. 그 밖의 이름과 주소는 직접 지우십시오.</p><div id="aiEngine"></div></div><div id="aiOut"></div></div>
 </div></section>
 
 <section id="v-help" class="view" hidden><div class="wrap page">
@@ -115,6 +114,6 @@
 <p id="privacy"></p>
 <div class="bar"><label class="chk" for="keep"><input id="keep" type="checkbox">이 기기에 계속 저장</label><button type="button" class="btn line" id="wipe">모든 내용 삭제</button></div></div></footer>
 <div id="toast" role="status"></div>
-<script src="js/rates.js"></script><script src="js/calc.js"></script><script src="js/check.js"></script><script src="js/courts.js"></script><script src="js/docx.js"></script><script src="js/docs.js"></script><script src="js/review.js"></script><script src="js/guide.js"></script><script src="js/config.js"></script><script src="js/ai.js"></script><script src="js/app.js"></script>
+<script src="js/rates.js"></script><script src="js/calc.js"></script><script src="js/check.js"></script><script src="js/courts.js"></script><script src="js/docx.js"></script><script src="js/docs.js"></script><script src="js/review.js"></script><script src="js/guide.js"></script><script src="js/analyze.js"></script><script src="js/config.js"></script><script src="js/ai.js"></script><script src="js/app.js"></script>
 </body>
 </html>
